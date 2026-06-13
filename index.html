@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MewFeeder 🐾 - 스마트 고양이 자동 사료 급여기</title>
+  <!-- Google Fonts: Outfit & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="glass-bg-decorations">
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    <div class="glow-orb orb-3"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-logo">🐾</span>
+        <h1 class="brand-name">MewFeeder</h1>
+        <span class="badge">PRO v1.2</span>
+      </div>
+      <div class="status-panel">
+        <div class="status-item">
+          <span class="status-label">현재 시간</span>
+          <span id="current-time-display" class="status-value">00:00:00</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">시스템 상태</span>
+          <span id="system-status-indicator" class="status-value status-online">대기 중</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Grid Dashboard -->
+    <main class="dashboard-grid">
+      
+      <!-- COLUMN 1: Control & Voice -->
+      <div class="grid-col col-left">
+        
+        <!-- CARD 1: Quick Feed -->
+        <section class="card quick-feed-card" id="quick-feed-section">
+          <h2 class="card-title">
+            <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+            수동 사료 급여
+          </h2>
+          
+          <div class="bowl-simulator-container">
+            <!-- Sound wave effect (triggered during feeding/TTS) -->
+            <div class="sound-wave-wrapper" id="sound-wave">
+              <div class="wave wave-1"></div>
+              <div class="wave wave-2"></div>
+              <div class="wave wave-3"></div>
+            </div>
+            
+            <!-- Food falling container -->
+            <div class="food-rain-container" id="food-rain-area"></div>
+            
+            <!-- Animated Cat & Bowl SVG -->
+            <div class="bowl-graphics">
+              <svg class="cat-svg" viewBox="0 0 100 100" fill="none">
+                <!-- Simple cute cat silhouette peaking -->
+                <path d="M30,80 Q25,50 35,40 Q40,35 50,45 Q60,35 65,40 Q75,50 70,80" fill="rgba(255, 255, 255, 0.15)" stroke="rgba(255, 255, 255, 0.3)" stroke-width="2"/>
+                <polygon points="32,45 25,25 40,37" fill="rgba(255, 255, 255, 0.2)"/>
+                <polygon points="68,45 75,25 60,37" fill="rgba(255, 255, 255, 0.2)"/>
+                <circle cx="43" cy="55" r="2" fill="rgba(255, 255, 255, 0.5)"/>
+                <circle cx="57" cy="55" r="2" fill="rgba(255, 255, 255, 0.5)"/>
+                <path d="M48,60 Q50,63 52,60" stroke="rgba(255, 255, 255, 0.5)" stroke-width="1.5" fill="none"/>
+              </svg>
+              
+              <div class="bowl-base">
+                <div class="bowl-inner" id="bowl-food-level"></div>
+              </div>
+            </div>
+            <div id="bowl-status-text" class="bowl-status-text">사료 그릇이 비어있습니다</div>
+          </div>
+
+          <div class="feed-controls">
+            <div class="control-group">
+              <label for="manual-feed-amount">급여량 설정</label>
+              <div class="slider-container">
+                <input type="range" id="manual-feed-amount" min="10" max="100" step="5" value="30">
+                <span class="range-value"><b id="manual-feed-amount-val">30</b>g</span>
+              </div>
+            </div>
+            <button id="btn-feed-now" class="btn btn-primary btn-feed">
+              <span class="btn-icon">⚡</span> 즉시 사료 급여
+            </button>
+          </div>
+        </section>
+
+        <!-- CARD 2: Voice Settings -->
+        <section class="card voice-card" id="voice-settings-section">
+          <h2 class="card-title">
+            <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v1a7 7 0 0 1-14 0v-1M12 19v4M8 23h8"/>
+            </svg>
+            급여 안내 멘트 설정
+          </h2>
+          <div class="card-body">
+            <div class="form-group">
+              <label for="voice-message-input">안내 멘트 문구</label>
+              <input type="text" id="voice-message-input" value="나비야! 밥 먹자!" placeholder="사료가 급여될 때 나올 멘트를 입력하세요">
+            </div>
+            
+            <div class="form-row">
+              <div class="form-group col-half">
+                <label for="voice-select">목소리 선택</label>
+                <select id="voice-select" class="select-custom">
+                  <option value="">기본 음성</option>
+                </select>
+              </div>
+              <div class="form-group col-half">
+                <label for="voice-pitch">톤 (높낮이)</label>
+                <div class="slider-container-small">
+                  <input type="range" id="voice-pitch" min="0.5" max="2" step="0.1" value="1.1">
+                  <span id="voice-pitch-val">1.1</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group col-half">
+                <label for="voice-rate">말하기 속도</label>
+                <div class="slider-container-small">
+                  <input type="range" id="voice-rate" min="0.5" max="2" step="0.1" value="1.0">
+                  <span id="voice-rate-val">1.0</span>
+                </div>
+              </div>
+              <div class="form-group col-half">
+                <label for="voice-volume">볼륨</label>
+                <div class="slider-container-small">
+                  <input type="range" id="voice-volume" min="0" max="1" step="0.1" value="0.8">
+                  <span id="voice-volume-val">80%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="button-group-row">
+              <button id="btn-test-voice" class="btn btn-secondary">
+                📢 멘트 테스트 실행
+              </button>
+              <button id="btn-save-voice" class="btn btn-accent">
+                💾 설정 저장
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- COLUMN 2: Schedule & Simulator & Log -->
+      <div class="grid-col col-right">
+        
+        <!-- CARD 3: Schedule Settings -->
+        <section class="card schedule-card" id="schedule-section">
+          <h2 class="card-title">
+            <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            예약 급여 일정 관리
+          </h2>
+          <div class="card-body">
+            <!-- Add Schedule Form -->
+            <form id="add-schedule-form" class="schedule-form">
+              <div class="form-row-three">
+                <div class="form-group">
+                  <label for="sched-name">식사 구분</label>
+                  <input type="text" id="sched-name" placeholder="예: 아침, 간식" required>
+                </div>
+                <div class="form-group">
+                  <label for="sched-time">급여 시간</label>
+                  <input type="time" id="sched-time" required>
+                </div>
+                <div class="form-group">
+                  <label for="sched-amount">양 (g)</label>
+                  <input type="number" id="sched-amount" min="5" max="200" value="30" required>
+                </div>
+              </div>
+              <button type="submit" id="btn-add-schedule" class="btn btn-primary btn-full">
+                ➕ 급여 예약 추가
+              </button>
+            </form>
+
+            <div class="divider"></div>
+
+            <!-- Schedule List -->
+            <h3 class="section-subtitle">설정된 일정</h3>
+            <div class="schedule-list-wrapper">
+              <ul id="schedule-list" class="schedule-list">
+                <!-- Dynamically generated items -->
+                <li class="empty-list-msg">등록된 일정이 없습니다.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- CARD 4: Simulator & Time Controller -->
+        <section class="card simulator-card" id="simulator-section">
+          <h2 class="card-title">
+            <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+              <line x1="8" y1="21" x2="16" y2="21"/>
+              <line x1="12" y1="17" x2="12" y2="21"/>
+            </svg>
+            시간 시뮬레이터
+          </h2>
+          <div class="card-body">
+            <p class="card-desc">설정된 일정 동작을 편리하게 확인하기 위해 가상의 속도로 시간을 가속하거나 원하는 시간으로 점프할 수 있습니다.</p>
+            <div class="simulator-controls">
+              <div class="sim-speed-selector">
+                <span class="sim-label">시뮬레이션 배속:</span>
+                <div class="btn-group-segmented">
+                  <button type="button" class="btn-segment active" data-speed="1">실시간</button>
+                  <button type="button" class="btn-segment" data-speed="10">10배속</button>
+                  <button type="button" class="btn-segment" data-speed="60">1분/초 (60x)</button>
+                  <button type="button" class="btn-segment" data-speed="600">10분/초 (600x)</button>
+                </div>
+              </div>
+
+              <div class="sim-time-jump">
+                <label for="jump-time-input" class="sim-label">특정 시간으로 점프:</label>
+                <div class="jump-row">
+                  <input type="time" id="jump-time-input">
+                  <button type="button" id="btn-jump-time" class="btn btn-accent">시간 변경</button>
+                </div>
+              </div>
+
+              <div class="sim-actions">
+                <button type="button" id="btn-reset-simulator" class="btn btn-secondary btn-full">
+                  🔄 실제 현재 시간으로 동기화
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CARD 5: History Log -->
+        <section class="card log-card" id="log-section">
+          <div class="card-header-between">
+            <h2 class="card-title">
+              <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+                <polyline points="10 9 9 9 8 9"/>
+              </svg>
+              사료 급여 이력 (Log)
+            </h2>
+            <button id="btn-clear-log" class="btn btn-text">이력 지우기</button>
+          </div>
+          <div class="card-body">
+            <div class="log-container" id="log-list-container">
+              <table class="log-table">
+                <thead>
+                  <tr>
+                    <th>시간</th>
+                    <th>유형</th>
+                    <th>상태 및 양</th>
+                    <th>안내 음성</th>
+                  </tr>
+                </thead>
+                <tbody id="log-table-body">
+                  <!-- Dynamically populated -->
+                  <tr class="empty-log-msg">
+                    <td colspan="4">아직 급여 이력이 없습니다.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer-credit">
+      <p>© 2026 MewFeeder. All rights reserved. Designed for cats & cat lovers.</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
